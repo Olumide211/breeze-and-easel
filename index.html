@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breeze &amp; Easel</title>
+<meta name="claude:search" content="A sketchbook-style website that paints any photo the way a person would, stroke by stroke, right in the browser. Visitors drop in a picture and watch a coded painter sketch it in charcoal, block in big messy colour, build it up, fix its own mistakes and finish with highlights. Each stage is pinned as a page in the sketchbook, and the finished painting and a video of it can be saved. Like a painting time-lapse or an oil painting filter, but done by hand-like brushstrokes.">
+<meta name="description" content="Drop in a photo and watch it painted the way a person would, stroke by stroke. No uploads, no image model, just code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe6,#1b1a1e);--grid:light-dark(#e2dccd,#2a282e);--ink:light-dark(#26232b,#ece8df);
+--soft:light-dark(#5b5762,#b3aea4);--page:light-dark(#fffdf8,#2a282e);--line:light-dark(#cfc8b8,#46434c);
+--accent:light-dark(#b8400b,#ff8a4c);--shadow:light-dark(rgba(38,35,43,.16),rgba(0,0,0,.5))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding:24px 0 8px;font-size:14px}
+header.top b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:26px;letter-spacing:-.01em}
+header.top nav{display:flex;gap:20px;flex-wrap:wrap}
+header.top nav a{text-decoration:none}header.top nav a:hover{color:var(--accent)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:start;padding:32px 0 56px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(44px,6.4vw,84px);line-height:1;letter-spacing:-.02em;margin:0 0 20px}
+h1 em{font-weight:400}
+h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0 0 12px}
+.lede{font-size:17px;max-width:34em;color:var(--soft);margin:0 0 28px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:24px;border:1.5px dashed var(--line);background:var(--page);text-align:center;cursor:pointer;transform:rotate(-.6deg);box-shadow:0 6px 16px var(--shadow);transition:border-color .2s,transform .2s}
+.drop:hover,.drop.over{border-color:var(--accent);transform:rotate(0)}
+.drop strong{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:22px}
+.drop span{font-size:13px;color:var(--soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.opts{display:grid;gap:14px;margin:24px 0 0}
+fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+legend{float:left;width:4.5em;font-size:13px;color:var(--soft);padding:0}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;inset:0}
+.pill span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--line);background:var(--page);font-size:14px;cursor:pointer}
+.pill input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.pill input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+button{font:500 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.solid{background:var(--ink);color:var(--bg)}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+button.solid:hover:not(:disabled){background:var(--accent);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sample{margin-top:14px;font-size:14px;color:var(--soft)}
+.sample button{min-height:40px;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.easel{margin:0;position:relative}
+.sheet{position:relative;background:var(--page);padding:14px;box-shadow:0 18px 40px var(--shadow);transform:rotate(.7deg)}
+.sheet::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:26px;margin-left:-55px;background:light-dark(#dcd4c2,#4b4752);opacity:.9;transform:rotate(-3deg)}
+canvas#view{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;background:#ece8df}
+.log{margin-top:16px;font-size:13px;line-height:1.6;min-height:3.2em}
+.log b{font-weight:500;color:var(--accent)}
+.actions{margin-top:14px}
+.status{font-size:13px;color:var(--soft)}
+section.band{padding:56px 0;border-top:1.5px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.head p{margin:0;max-width:30em;color:var(--soft)}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.pages figure{margin:0}
+.pages .shot{aspect-ratio:var(--ar,4/5);background:var(--page);border:8px solid var(--page);box-shadow:0 6px 16px var(--shadow);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pages .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.pages .shot i{font-style:normal;font-size:12px;color:var(--soft)}
+.pages figure:nth-child(1){transform:rotate(-1.2deg)}.pages figure:nth-child(2){transform:rotate(.8deg)}
+.pages figure:nth-child(3){transform:rotate(-.6deg)}.pages figure:nth-child(4){transform:rotate(1.3deg)}
+.pages figcaption{margin-top:12px;font-size:13px;line-height:1.5}
+.pages figcaption b{font-weight:500}
+.scrub{display:flex;gap:16px;align-items:center;margin-top:32px}
+.scrub label{font-size:13px;white-space:nowrap}
+.scrub input{flex:1;accent-color:var(--accent);min-height:44px}
+.steps{display:grid;gap:18px}
+.step{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center}
+.step h3{margin:0;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:22px}
+.step p{margin:0;color:var(--soft);font-size:15px}
+.bar{height:14px;background:var(--grid);position:relative}
+.bar i{position:absolute;top:0;bottom:0;background:var(--ink)}
+.bar.hot i{background:var(--accent)}
+footer{border-top:1.5px solid var(--line);padding:28px 0 48px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:36px}.pages{grid-template-columns:repeat(2,minmax(0,1fr))}.step{grid-template-columns:minmax(0,1fr)}.step .bar{order:3}}
+@media(prefers-reduced-motion:reduce){.drop,.sheet,.pages figure{transform:none!important;transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <b>Breeze &amp; Easel</b>
+  <nav class="mono" aria-label="Sections">
+    <a href="#studio">studio</a>
+    <a href="#pages">the sketchbook</a>
+    <a href="#how">how it paints</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="studio">
+  <div>
+    <h1>Watch it think <em>in brushstrokes.</em></h1>
+    <p class="lede">Drop in a photo. A painter made of code sketches it, blocks it in, gets some strokes wrong and fixes them, right here on your screen. Your photo never leaves your device.</p>
+
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*">
+      <strong>Drop a photo on the page</strong>
+      <span>or tap to pick one from your device</span>
+    </label>
+    <p class="sample">No photo handy? <button type="button" id="sample">Paint the apple stall instead</button></p>
+
+    <div class="opts">
+      <fieldset>
+        <legend>Shape</legend>
+        <label class="pill"><input type="radio" name="shape" value="0.8" checked><span>4:5 post</span></label>
+        <label class="pill"><input type="radio" name="shape" value="0.5625"><span>9:16 story</span></label>
+        <label class="pill"><input type="radio" name="shape" value="1"><span>Square</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Pace</legend>
+        <label class="pill"><input type="radio" name="pace" value="1" checked><span>Slow, 30 s</span></label>
+        <label class="pill"><input type="radio" name="pace" value="0.5"><span>Quick, 15 s</span></label>
+      </fieldset>
+    </div>
+  </div>
+
+  <figure class="easel">
+    <div class="sheet"><canvas id="view" width="900" height="1125" aria-label="The painting canvas"></canvas></div>
+    <figcaption class="log mono" id="log" aria-live="polite">An empty page, waiting for a photo.</figcaption>
+    <div class="actions row">
+      <button type="button" class="solid" id="saveVideo" disabled>Save the video</button>
+      <button type="button" id="savePic" disabled>Save the painting</button>
+      <button type="button" id="again" disabled>Paint it again</button>
+    </div>
+    <p class="status" id="status"></p>
+  </figure>
+</section>
+
+<section class="band" id="pages">
+  <div class="head">
+    <h2>The sketchbook</h2>
+    <p>Every painting keeps its pages. They pin themselves here as each stage ends, and the slider takes you back through the whole session.</p>
+  </div>
+  <div class="pages" id="pageGrid"></div>
+  <div class="scrub">
+    <label for="scrub" class="mono">drag through the session</label>
+    <input type="range" id="scrub" min="0" max="100" value="100" disabled>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="head">
+    <h2>How it paints</h2>
+    <p>The photo is only a reference. The painter works the way people are taught to: big to small, dark to light, back to front. The bars show where its time goes.</p>
+  </div>
+  <div class="steps" id="steps"></div>
+</section>
+</main>
+
+<footer>
+  <span>Breeze &amp; Easel. no uploads, no image model, just code.</span>
+  <span>made by Breeze, <a href="https://x.com/BreezeOg1">@BreezeOg1 on X</a></span>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="painter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -292,6 +292,26 @@
   $('sample').addEventListener('click', sample);
   document.querySelectorAll('input[name="shape"], input[name="pace"]').forEach((el) => el.addEventListener('change', () => { if (lastImg) start(lastImg); }));
 
+  // ---------- support card ----------
+  const sup = $('support');
+  const openSup = () => { if (sup.showModal) sup.showModal(); else sup.setAttribute('open', ''); };
+  $('more').addEventListener('click', openSup);
+  $('supportLink').addEventListener('click', openSup);
+  $('closeSupport').addEventListener('click', () => { if (sup.close) sup.close(); else sup.removeAttribute('open'); });
+  sup.addEventListener('click', (e) => { if (e.target === sup && sup.close) sup.close(); });
+  sup.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+    const text = b.dataset.copy;
+    const done = () => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1800); };
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; sup.append(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('Select the text to copy it'); }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }));
+
   resetPages(0.8);
   blank(900, 1125, 'an empty page');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sample();

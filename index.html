@@ -83,6 +83,18 @@ section.band{padding:56px 0;border-top:1.5px solid var(--line)}
 .bar i{position:absolute;top:0;bottom:0;background:var(--ink)}
 .bar.hot i{background:var(--accent)}
 footer{border-top:1.5px solid var(--line);padding:28px 0 48px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.dots{min-height:32px;padding:0 10px;border:0;font-size:22px;line-height:1}
+button.link{min-height:0;padding:0;border:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+dialog{max-width:min(520px,calc(100vw - 32px));border:1.5px solid var(--ink);background:var(--page);color:var(--ink);padding:28px;box-shadow:0 24px 60px var(--shadow)}
+dialog::backdrop{background:rgba(20,18,24,.45)}
+dialog h2{font-size:32px}
+dialog p{color:var(--soft);margin:0 0 18px}
+dialog dl{margin:0 0 18px;font-size:13px}
+dialog dt{color:var(--soft);margin-top:14px}
+dialog dd{margin:4px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+dialog code{overflow-wrap:anywhere;font-size:13px}
+dialog dd button{min-height:36px;padding:0 12px;font-size:13px}
+dialog .small{font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:36px}.pages{grid-template-columns:repeat(2,minmax(0,1fr))}.step{grid-template-columns:minmax(0,1fr)}.step .bar{order:3}}
@@ -97,6 +109,7 @@ footer{border-top:1.5px solid var(--line);padding:28px 0 48px;display:flex;justi
     <a href="#studio">studio</a>
     <a href="#pages">the sketchbook</a>
     <a href="#how">how it paints</a>
+    <button type="button" class="dots" id="more" aria-label="More: support the painter" aria-haspopup="dialog">⋯</button>
   </nav>
 </header>
 
@@ -163,8 +176,22 @@ footer{border-top:1.5px solid var(--line);padding:28px 0 48px;display:flex;justi
 
 <footer>
   <span>Breeze &amp; Easel. no uploads, no image model, just code.</span>
-  <span>made by Breeze, <a href="https://x.com/BreezeOg1">@BreezeOg1 on X</a></span>
+  <span>made by Breeze, <a href="https://x.com/BreezeOg1">@BreezeOg1 on X</a> · <button type="button" class="link" id="supportLink" aria-haspopup="dialog">support the painter</button></span>
 </footer>
+<dialog id="support" aria-labelledby="supTitle">
+  <h2 id="supTitle">Support the painter</h2>
+  <p>Breeze &amp; Easel is free and stays free. If it made you smile, you can send a tip or just say hi.</p>
+  <dl class="mono">
+    <dt>Email</dt>
+    <dd><a href="mailto:breezeog21@gmail.com">breezeog21@gmail.com</a> <button type="button" data-copy="breezeog21@gmail.com">Copy</button></dd>
+    <dt>EVM wallet (Ethereum and EVM chains)</dt>
+    <dd><code>0x9f834576c64ec5cc5adfc5cc7ed7695c8ab02f49</code> <button type="button" data-copy="0x9f834576c64ec5cc5adfc5cc7ed7695c8ab02f49">Copy</button></dd>
+    <dt>Solana wallet</dt>
+    <dd><code>3BTFRkWqxnkKnVVBPbfJw8qQnLckbcVovoYZ4AgUsMbL</code> <button type="button" data-copy="3BTFRkWqxnkKnVVBPbfJw8qQnLckbcVovoYZ4AgUsMbL">Copy</button></dd>
+  </dl>
+  <p class="small">Check the network before you send. Tips are a gift, not a purchase.</p>
+  <button type="button" class="solid" id="closeSupport">Close</button>
+</dialog>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="painter.js"></script>
